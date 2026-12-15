@@ -5,18 +5,79 @@ import SocialLinks from './SocialLinks';
 import './Header.css';
 
 const navItems = [
-  ['الرئيسية', '/'],
-  ['عن المؤسسة', '/about'],
-  ['المشاريع', '/projects'],
-  ['المحاضرات', '/lectures'],
-  ['المكتبة', '/library'],
-  ['الأخبار والنشاطات', '/news'],
-  ['اتصل بنا', '/contact'],
-  ['مواقيت الصلاة والبث المباشر', '/prayer-live'],
+  { label: 'الرئيسية', href: '/' },
+  { label: 'عن المؤسسة', href: '/about' },
+  {
+    label: 'المشاريع',
+    href: '/projects',
+    children: [
+      {
+        label: 'الأعمال الخيرية',
+        children: [
+          { label: 'كفالة يتيم', href: '/projects' },
+          { label: 'مشروع السلة الغذائية', href: '/projects' },
+          { label: 'مشروع اللحوم', href: '/projects' },
+          { label: 'مشروع الكسوة الشتوية', href: '/projects' },
+        ],
+      },
+    ],
+  },
+  { label: 'المحاضرات', href: '/lectures' },
+  { label: 'المكتبة', href: '/library' },
+  {
+    label: 'المكتبة الصوتية',
+    href: '/library',
+    children: [
+      { label: 'تفسير القرآن', href: '/library' },
+      { label: 'الدعاء والزيارة', href: '/library' },
+      { label: 'كلمة الله', href: '/library' },
+      { label: 'شرح نهج البلاغة', href: '/library' },
+      { label: 'شرح الخطبة الفدكية', href: '/library' },
+      { label: 'وصايا', href: '/library' },
+    ],
+  },
+  { label: 'الأخبار والنشاطات', href: '/news' },
+  { label: 'اتصل بنا', href: '/contact' },
+  { label: 'مواقيت الصلاة والبث المباشر', href: '/prayer-live' },
 ];
 
 export default function Header() {
   const [open, setOpen] = useState(false);
+  const [expanded, setExpanded] = useState<string[]>(['المشاريع', 'الأعمال الخيرية', 'المكتبة الصوتية']);
+
+  const toggleExpanded = (label: string) => {
+    setExpanded((current) =>
+      current.includes(label) ? current.filter((item) => item !== label) : [...current, label]
+    );
+  };
+
+  const renderItems = (items: typeof navItems, level = 0) => (
+    <ul className={level === 0 ? 'drawer-nav-list' : 'drawer-sub-list'}>
+      {items.map((item) => {
+        const hasChildren = Boolean(item.children?.length);
+        const isExpanded = expanded.includes(item.label);
+        return (
+          <li className={`drawer-nav-item level-${level}`} key={item.label}>
+            <div className="drawer-link-row">
+              <a className="drawer-link" href={item.href} onClick={() => setOpen(false)}>{item.label}</a>
+              {hasChildren && (
+                <button
+                  type="button"
+                  className={`drawer-expand ${isExpanded ? 'expanded' : ''}`}
+                  aria-label={isExpanded ? `طي ${item.label}` : `توسيع ${item.label}`}
+                  aria-expanded={isExpanded}
+                  onClick={() => toggleExpanded(item.label)}
+                >
+                  <span aria-hidden="true">⌄</span>
+                </button>
+              )}
+            </div>
+            {hasChildren && isExpanded && renderItems(item.children as typeof navItems, level + 1)}
+          </li>
+        );
+      })}
+    </ul>
+  );
 
   return (
     <>
@@ -34,24 +95,35 @@ export default function Header() {
             </div>
 
             <div className="header-actions header-actions-social">
-              <button type="button" className="icon-btn menu-toggle" aria-label={open ? 'إغلاق القائمة' : 'فتح القائمة'} aria-expanded={open} onClick={() => setOpen(!open)}>
-                <span aria-hidden="true">☰</span>
+              <button
+                type="button"
+                className="icon-btn menu-toggle"
+                aria-label={open ? 'إغلاق القائمة' : 'فتح القائمة'}
+                aria-expanded={open}
+                aria-controls="site-side-drawer"
+                onClick={() => setOpen(!open)}
+              >
+                <span aria-hidden="true">{open ? '×' : '☰'}</span>
               </button>
               <SocialLinks />
             </div>
           </div>
         </div>
-
-        <div className="nav-wrap">
-          <div className="container">
-            <nav className={open ? 'main-nav open' : 'main-nav'} aria-label="القائمة الرئيسية">
-              {navItems.map(([label, href]) => (
-                <a className="nav-link" key={href} href={href} onClick={() => setOpen(false)}>{label}</a>
-              ))}
-            </nav>
-          </div>
-        </div>
       </header>
+
+      {open && (
+        <div className="drawer-layer">
+          <button className="drawer-backdrop" type="button" aria-label="إغلاق القائمة" onClick={() => setOpen(false)} />
+          <aside className="site-drawer" id="site-side-drawer" aria-label="القائمة الرئيسية" dir="rtl">
+            <div className="drawer-heading">
+              <strong>القائمة الرئيسية</strong>
+              <button type="button" className="drawer-close" aria-label="إغلاق القائمة" onClick={() => setOpen(false)}>×</button>
+            </div>
+            {renderItems(navItems)}
+            <div className="drawer-social"><SocialLinks /></div>
+          </aside>
+        </div>
+      )}
 
       <div className="marquee" aria-label="دعاء">
         <div className="marquee-track">
