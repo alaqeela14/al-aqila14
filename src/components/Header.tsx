@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import SocialLinks from './SocialLinks';
+import './Header.css';
 
 const navItems = [
   ['الرئيسية', '/'],
