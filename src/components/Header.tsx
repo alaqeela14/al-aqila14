@@ -4,7 +4,9 @@ import { useState } from 'react';
 import SocialLinks from './SocialLinks';
 import './Header.css';
 
-const navItems = [
+type NavItem = { label: string; href?: string; children?: NavItem[] };
+
+const navItems: NavItem[] = [
   { label: 'الرئيسية', href: '/' },
   { label: 'عن المؤسسة', href: '/about' },
   {
@@ -51,7 +53,7 @@ export default function Header() {
     );
   };
 
-  const renderItems = (items: typeof navItems, level = 0) => (
+  const renderItems = (items: NavItem[], level = 0) => (
     <ul className={level === 0 ? 'drawer-nav-list' : 'drawer-sub-list'}>
       {items.map((item) => {
         const hasChildren = Boolean(item.children?.length);
@@ -59,7 +61,7 @@ export default function Header() {
         return (
           <li className={`drawer-nav-item level-${level}`} key={item.label}>
             <div className="drawer-link-row">
-              <a className="drawer-link" href={item.href} onClick={() => setOpen(false)}>{item.label}</a>
+              <a className="drawer-link" href={item.href || '#'} onClick={() => item.href && setOpen(false)}>{item.label}</a>
               {hasChildren && (
                 <button
                   type="button"
@@ -72,7 +74,7 @@ export default function Header() {
                 </button>
               )}
             </div>
-            {hasChildren && isExpanded && renderItems(item.children as typeof navItems, level + 1)}
+            {hasChildren && isExpanded && renderItems(item.children || [], level + 1)}
           </li>
         );
       })}
